@@ -71,8 +71,8 @@ export class TaskExecutor {
       }
 
       // 4) описание
-      const description =
-        task.description.trim().length > 0 ? task.description : task.title;
+      const description
+        = task.description.trim().length > 0 ? task.description : task.title;
 
       // 5) вложения — параллельно
       const taskFolder = path.resolve(this.fs.taskDir(this.options.tempDir, task.id));
@@ -99,8 +99,8 @@ export class TaskExecutor {
         this.options.claudeRunTimeoutMs,
       );
       log.info(
-        `Таймаут запуска: ${timeout.ms} мс (источник: ${timeout.source}). ` +
-          `Папка задачи: ${taskFolder} (файлов: ${downloaded.length})`,
+        `Таймаут запуска: ${timeout.ms} мс (источник: ${timeout.source}). `
+        + `Папка задачи: ${taskFolder} (файлов: ${downloaded.length})`,
       );
 
       const result = await this.claude.run({
@@ -115,9 +115,9 @@ export class TaskExecutor {
 
       // 8) обработка результата
       if (result.exitCode !== 0) {
-        const msg =
-          `Claude CLI завершился с кодом ${result.exitCode}.\n` +
-          `stderr (первые 4000 символов):\n${result.stderr.slice(0, 4000)}`;
+        const msg
+          = `Claude CLI завершился с кодом ${result.exitCode}.\n`
+            + `stderr (первые 4000 символов):\n${result.stderr.slice(0, 4000)}`;
         await this.chat.addErrorMessage(task.id, msg);
         throw new Error(`Claude exit ${result.exitCode}`);
       }
@@ -223,15 +223,15 @@ export class TaskExecutor {
       const fileList = p.files
         .map((f, i) => `  ${i + 1}. ${f.absolutePath}`)
         .join('\n');
-      filesBlock =
-        `Рабочая директория: ${p.filesDir}\n` +
-        `К задаче приложено ${p.files.length} файл(ов). Абсолютные пути:\n` +
-        fileList +
-        `\n\n` +
-        `ВАЖНО: ПРЕЖДЕ ЧЕМ начать выполнять задачу — ПРОЧИТАЙ КАЖДЫЙ из этих файлов\n` +
-        `(используй свой Read-tool по абсолютному пути). Файлы содержат значимую\n` +
-        `для задачи информацию: спецификации, исходные данные, скриншоты, дампы и т.п.\n` +
-        `Не пропускай этот шаг.`;
+      filesBlock
+        = `Рабочая директория: ${p.filesDir}\n`
+          + `К задаче приложено ${p.files.length} файл(ов). Абсолютные пути:\n`
+          + fileList
+          + `\n\n`
+          + `ВАЖНО: ПРЕЖДЕ ЧЕМ начать выполнять задачу — ПРОЧИТАЙ КАЖДЫЙ из этих файлов\n`
+          + `(используй свой Read-tool по абсолютному пути). Файлы содержат значимую\n`
+          + `для задачи информацию: спецификации, исходные данные, скриншоты, дампы и т.п.\n`
+          + `Не пропускай этот шаг.`;
     } else {
       filesBlock = `Рабочая директория: ${p.filesDir}\nВложений у задачи нет.`;
     }

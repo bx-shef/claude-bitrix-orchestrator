@@ -10,4 +10,15 @@ tmp/
 *.log
 .DS_Store
 .idea/
-.vscode/
+
+# VSCode: коммитим только общие настройки и список рекомендованных
+# расширений; остальное (запуски, локальные снэпшоты) игнорируем.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/*.code-snippets
+
+# ESLint cache
+.eslintcache

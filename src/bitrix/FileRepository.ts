@@ -34,8 +34,8 @@ export class FileRepository {
         files.push(result.value);
       } else if (result.status === 'rejected') {
         this.logger.warn(
-          `Не удалось получить вложение ${attachmentIds[i]}: ` +
-            (result.reason as Error).message,
+          `Не удалось получить вложение ${attachmentIds[i]}: `
+          + (result.reason as Error).message,
         );
       }
       // status === 'fulfilled' && value === null — это валидное «пропустить»,

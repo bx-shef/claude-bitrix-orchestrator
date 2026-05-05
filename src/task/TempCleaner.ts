@@ -74,8 +74,8 @@ export class TempCleaner {
     }
 
     this.logger.info(
-      `Очистка ${this.tempDir}: scanned=${report.scanned}, ` +
-        `deleted=${report.deleted}, kept=${report.kept}, errors=${report.errors}`,
+      `Очистка ${this.tempDir}: scanned=${report.scanned}, `
+      + `deleted=${report.deleted}, kept=${report.kept}, errors=${report.errors}`,
     );
     return report;
   }

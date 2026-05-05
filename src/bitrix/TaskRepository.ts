@@ -148,8 +148,8 @@ export class TaskRepository {
     const parts = snakeUpper.toLowerCase().split('_').filter(Boolean);
     if (parts.length === 0) return snakeUpper;
     return (
-      parts[0] +
-      parts
+      parts[0]
+      + parts
         .slice(1)
         .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
         .join('')

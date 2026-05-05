@@ -149,8 +149,8 @@ export class Config {
     }
     if (c.claude.runTimeoutMs !== null && c.claude.runTimeoutMs <= 0) {
       throw new Error(
-        `CLAUDE_RUN_TIMEOUT_MS должен быть положительным или не задан, ` +
-          `получили ${c.claude.runTimeoutMs}`,
+        `CLAUDE_RUN_TIMEOUT_MS должен быть положительным или не задан, `
+        + `получили ${c.claude.runTimeoutMs}`,
       );
     }
     if (!c.bitrix.webhookUrl.startsWith('http')) {
@@ -169,8 +169,8 @@ export class Config {
     const conflicts = c.claude.disallowedTools.filter((t) => allow.has(t));
     if (conflicts.length > 0) {
       throw new Error(
-        `Tool(s) одновременно в CLAUDE_ALLOWED_TOOLS и CLAUDE_DISALLOWED_TOOLS: ` +
-          conflicts.join(', '),
+        `Tool(s) одновременно в CLAUDE_ALLOWED_TOOLS и CLAUDE_DISALLOWED_TOOLS: `
+        + conflicts.join(', '),
       );
     }
   }

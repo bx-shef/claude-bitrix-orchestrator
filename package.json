@@ -26,7 +26,10 @@
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test src/process/ProcessManager.test.ts src/task/ComplexityEstimator.test.ts src/task/TaskSelector.test.ts src/task/timeout.test.ts src/task/TempCleaner.test.ts src/utils/sanitizeFilename.test.ts",
-    "prepublishOnly": "npm run build"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "prepublishOnly": "npm run check && npm run build"
   },
   "engines": {
     "node": ">=20.6.0"
@@ -37,9 +40,14 @@
     "node-cron": "^3.0.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.5.0",
     "@types/node-cron": "^3.0.11",
+    "eslint": "^10.3.0",
+    "globals": "^17.6.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.59.2"
   }
 }

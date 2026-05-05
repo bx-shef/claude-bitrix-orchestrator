@@ -39,8 +39,8 @@ export class Orchestrator {
     try {
       if (this.processes.isAnyRunning()) {
         this.logger.info(
-          `Активных обработчиков: ${this.processes.count()} ` +
-            `(${this.processes.ids().join(', ')}). Пропускаю.`,
+          `Активных обработчиков: ${this.processes.count()} `
+          + `(${this.processes.ids().join(', ')}). Пропускаю.`,
         );
         return;
       }
