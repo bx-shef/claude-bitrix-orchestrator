@@ -1,0 +1,45 @@
+{
+  "name": "@bx-shef/claude-bitrix-orchestrator",
+  "version": "1.0.0",
+  "description": "Запускает обработку задач Bitrix24 через Claude CLI с учётом остатка токенов",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "claude-bitrix-orchestrator": "bin/orchestrator.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    ".env.example",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bx-shef/claude-bitrix-orchestrator.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test src/process/ProcessManager.test.ts src/task/ComplexityEstimator.test.ts src/task/TaskSelector.test.ts src/task/timeout.test.ts src/task/TempCleaner.test.ts src/utils/sanitizeFilename.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "dependencies": {
+    "@bitrix24/b24jssdk": "^1.0.4",
+    "dotenv": "^16.4.5",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

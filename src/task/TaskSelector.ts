@@ -1,0 +1,49 @@
+import { BitrixTask } from '../types/Task.js';
+import { ComplexityEstimator } from './ComplexityEstimator.js';
+
+/**
+ * Выбор задач из пула для оркестратора.
+ *
+ * Правила сортировки (стабильно от запуска к запуску):
+ *   1) ВАЖНОСТЬ (priority Bitrix) по убыванию — важные раньше.
+ *      В Bitrix 0=низкая, 1=средняя, 2=высокая → больший priority = важнее.
+ *   2) СЛОЖНОСТЬ (story points) по возрастанию — лёгкие раньше.
+ *      Если story points не заданы у задачи (null) — она идёт в конец своей
+ *      группы важности (предпочитаем задачу, про которую знаем, что она лёгкая).
+ *
+ * Этим компарером пользуются оба режима выбора:
+ *   - pickEasy(N) — берём N первых (наиболее важные + самые лёгкие в группе);
+ *   - pickOne()   — берём ровно одну (самую важную, среди равных — самую лёгкую).
+ *
+ * При низких токенах берём 1 задачу, и теперь это будет САМАЯ ВАЖНАЯ из лёгких,
+ * а не просто самая лёгкая. Это намеренно: важные задачи не должны простаивать
+ * только потому, что у нас мало токенов — лишь бы они вообще двигались.
+ */
+export class TaskSelector {
+  constructor(private readonly estimator: ComplexityEstimator) {}
+
+  pickEasy(tasks: BitrixTask[], limit: number): BitrixTask[] {
+    if (limit <= 0) return [];
+    return [...tasks].sort((a, b) => this.compare(a, b)).slice(0, limit);
+  }
+
+  pickOne(tasks: BitrixTask[]): BitrixTask | null {
+    if (tasks.length === 0) return null;
+    const sorted = [...tasks].sort((a, b) => this.compare(a, b));
+    return sorted[0] ?? null;
+  }
+
+  private compare(a: BitrixTask, b: BitrixTask): number {
+    // 1) важность: больше priority — раньше
+    const dp = (b.priority ?? 0) - (a.priority ?? 0);
+    if (dp !== 0) return dp;
+
+    // 2) сложность: меньше story points — раньше; null — в конец
+    const sa = this.estimator.score(a);
+    const sb = this.estimator.score(b);
+    if (sa === null && sb === null) return 0;
+    if (sa === null) return 1;
+    if (sb === null) return -1;
+    return sa - sb;
+  }
+}
