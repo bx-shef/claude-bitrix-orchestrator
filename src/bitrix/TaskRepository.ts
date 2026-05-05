@@ -52,7 +52,7 @@ export class TaskRepository {
   /** Список задач по фильтру. */
   async list(filter: TaskFilter): Promise<BitrixTask[]> {
     const bxFilter = this.buildFilter(filter);
-    this.logger.info(
+    this.logger.debug(
       `tasks.task.list filter=${JSON.stringify(bxFilter)} `
       + `select=[${this.selectFields.join(',')}]`,
     );
@@ -64,10 +64,17 @@ export class TaskRepository {
     });
     const raw = result?.tasks ?? [];
     const tasks = raw.map((r) => this.mapTask(r as Record<string, unknown>));
-    this.logger.info(
-      `tasks.task.list → ${tasks.length} задач(и) `
-      + `[${tasks.map((t) => `#${t.id}(p${t.priority},sp${t.storyPoints},${t.createdDate})`).join(', ')}]`,
-    );
+    if (tasks.length === 0) {
+      this.logger.info(
+        `Найдено задач: 0 (фильтр ${JSON.stringify(bxFilter)})`,
+      );
+    } else {
+      const ids = tasks.map((t) => `#${t.id}`).join(',');
+      this.logger.info(`Найдено задач: ${tasks.length} [${ids}]`);
+      this.logger.debug(
+        `Детали: [${tasks.map((t) => `#${t.id}(p${t.priority},sp${t.storyPoints},${t.createdDate})`).join(', ')}]`,
+      );
+    }
     return tasks;
   }
 

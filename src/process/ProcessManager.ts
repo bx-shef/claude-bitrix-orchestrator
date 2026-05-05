@@ -29,12 +29,12 @@ export class ProcessManager {
   acquire(taskId: number): boolean {
     if (this.running.has(taskId)) return false;
     this.running.add(taskId);
-    this.logger.info(`Захвачен слот task=${taskId}; занято=${this.running.size}`);
+    this.logger.debug(`Захвачен слот task=${taskId}; занято=${this.running.size}`);
     return true;
   }
 
   release(taskId: number): void {
     this.running.delete(taskId);
-    this.logger.info(`Освобождён слот task=${taskId}; занято=${this.running.size}`);
+    this.logger.debug(`Освобождён слот task=${taskId}; занято=${this.running.size}`);
   }
 }

@@ -33,11 +33,16 @@ export class Bitrix24Client {
     return `${method}-${Date.now()}-${this.seq}`;
   }
 
-  /** Одиночный вызов любого REST-метода. Возвращает поле `result` (через getData()). */
+  /**
+   * Одиночный вызов любого REST-метода. Возвращает поле `result` (через getData()).
+   *
+   * Подробный лог запроса/ответа уходит в `debug` — на `info` остаётся только
+   * ошибка, чтобы прод-лог не захлёбывался деталями каждого call.
+   */
   async call<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     const requestId = this.rid(method);
     const startedAt = Date.now();
-    this.logger.info(`→ ${method} ${this.formatParams(params)} (${requestId})`);
+    this.logger.debug(`→ ${method} ${this.formatParams(params)} (${requestId})`);
     try {
       const response = await this.b24.actions.v2.call.make({ method, params, requestId });
       if (!response.isSuccess) {
@@ -48,7 +53,7 @@ export class Bitrix24Client {
         throw new Error(`Bitrix24 ${method} failed: ${msg}`);
       }
       const data = response.getData() as T;
-      this.logger.info(
+      this.logger.debug(
         `← ${method} (${requestId}) ${Date.now() - startedAt}ms ${this.summarizeData(data)}`,
       );
       return data;
@@ -73,7 +78,7 @@ export class Bitrix24Client {
   ): Promise<T[]> {
     const requestId = this.rid(method);
     const startedAt = Date.now();
-    this.logger.info(
+    this.logger.debug(
       `→ ${method} (callList) ${this.formatParams(params)} (${requestId})`,
     );
     try {
@@ -91,7 +96,7 @@ export class Bitrix24Client {
         throw new Error(`Bitrix24 ${method} failed: ${msg}`);
       }
       const data = (response.getData() ?? []) as T[];
-      this.logger.info(
+      this.logger.debug(
         `← ${method} (callList,${requestId}) ${Date.now() - startedAt}ms `
         + `${data.length} элементов`,
       );
