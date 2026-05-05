@@ -27,6 +27,13 @@ export interface BitrixTask {
   priority: number;
   timeEstimate: number;
   createdBy: number;
+  /**
+   * ISO-строка даты создания задачи (Bitrix отдаёт `createdDate` / `CREATED_DATE`).
+   * Используется как третий ключ сортировки в `TaskSelector` — старые раньше.
+   * Пустая строка = поле отсутствует (не должно случаться в норме); такие
+   * задачи уйдут в конец своей группы важности+сложности.
+   */
+  createdDate: string;
   /** Строки вида "n1234" (id из disk.attachedObject). */
   attachmentIds: string[];
   /**

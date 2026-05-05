@@ -13,6 +13,7 @@ const baseTask = (overrides: Partial<BitrixTask> = {}): BitrixTask => ({
   priority: 1,
   timeEstimate: 0,
   createdBy: 0,
+  createdDate: '',
   attachmentIds: [],
   storyPoints: null,
   ...overrides,

@@ -32,6 +32,7 @@ export class TaskRepository {
     'PRIORITY',
     'TIME_ESTIMATE',
     'CREATED_BY',
+    'CREATED_DATE',
     'UF_TASK_WEBDAV_FILES',
   ];
 
@@ -50,15 +51,23 @@ export class TaskRepository {
 
   /** Список задач по фильтру. */
   async list(filter: TaskFilter): Promise<BitrixTask[]> {
+    const bxFilter = this.buildFilter(filter);
+    this.logger.info(
+      `tasks.task.list filter=${JSON.stringify(bxFilter)} `
+      + `select=[${this.selectFields.join(',')}]`,
+    );
     const result = await this.client.call<{ tasks: unknown[] }>('tasks.task.list', {
-      filter: this.buildFilter(filter),
+      filter: bxFilter,
       select: this.selectFields,
       // start: 0 — берём первую страницу (50 задач). Для больших объёмов
       // переключайтесь на actions.v2.fetchList в Bitrix24Client.
     });
     const raw = result?.tasks ?? [];
     const tasks = raw.map((r) => this.mapTask(r as Record<string, unknown>));
-    this.logger.info(`Найдено задач: ${tasks.length}`);
+    this.logger.info(
+      `tasks.task.list → ${tasks.length} задач(и) `
+      + `[${tasks.map((t) => `#${t.id}(p${t.priority},sp${t.storyPoints},${t.createdDate})`).join(', ')}]`,
+    );
     return tasks;
   }
 
@@ -130,6 +139,7 @@ export class TaskRepository {
       priority: Number(pick('priority', 'PRIORITY') ?? 1),
       timeEstimate: Number(pick('timeEstimate', 'TIME_ESTIMATE') ?? 0),
       createdBy: Number(pick('createdBy', 'CREATED_BY') ?? 0),
+      createdDate: String(pick('createdDate', 'CREATED_DATE') ?? ''),
       attachmentIds: filesRaw.map((x) => String(x)),
       storyPoints: this.parseStoryPoints(rawSP),
     };

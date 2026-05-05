@@ -14,6 +14,7 @@ const makeTask = (id: number, overrides: Partial<BitrixTask> = {}): BitrixTask =
   priority: 1,
   timeEstimate: 0,
   createdBy: 0,
+  createdDate: '',
   attachmentIds: [],
   storyPoints: null,
   ...overrides,
@@ -125,6 +126,78 @@ describe('TaskSelector', () => {
 
     test('пустой вход → null', () => {
       assert.equal(selector.pickOne([]), null);
+    });
+  });
+
+  describe('сортировка по дате создания (третий ярус)', () => {
+    test('равные по важности и сложности → старые задачи раньше', () => {
+      const newer = makeTask(1, {
+        priority: 1,
+        storyPoints: 3,
+        createdDate: '2026-05-05T10:00:00+03:00',
+      });
+      const older = makeTask(2, {
+        priority: 1,
+        storyPoints: 3,
+        createdDate: '2026-04-01T10:00:00+03:00',
+      });
+      const picked = selector.pickEasy([newer, older], 2);
+      assert.deepEqual(
+        picked.map((t) => t.id),
+        [older.id, newer.id],
+      );
+    });
+
+    test('пустая дата уходит в конец, даже при равной важности и сложности', () => {
+      const dated = makeTask(1, {
+        priority: 1,
+        storyPoints: 3,
+        createdDate: '2026-05-05T10:00:00+03:00',
+      });
+      const undated = makeTask(2, { priority: 1, storyPoints: 3, createdDate: '' });
+      const picked = selector.pickEasy([undated, dated], 2);
+      assert.deepEqual(
+        picked.map((t) => t.id),
+        [dated.id, undated.id],
+      );
+    });
+
+    test('дата НЕ перебивает важность', () => {
+      // старая, но низкоприоритетная задача всё равно идёт после новой важной.
+      const importantNew = makeTask(1, {
+        priority: 2,
+        storyPoints: 5,
+        createdDate: '2026-05-05T10:00:00+03:00',
+      });
+      const lowOld = makeTask(2, {
+        priority: 0,
+        storyPoints: 5,
+        createdDate: '2024-01-01T10:00:00+03:00',
+      });
+      const picked = selector.pickEasy([lowOld, importantNew], 2);
+      assert.deepEqual(
+        picked.map((t) => t.id),
+        [importantNew.id, lowOld.id],
+      );
+    });
+
+    test('дата НЕ перебивает сложность', () => {
+      // одна важность, разные story points: лёгкая раньше, даже если она новее.
+      const easyNew = makeTask(1, {
+        priority: 1,
+        storyPoints: 1,
+        createdDate: '2026-05-05T10:00:00+03:00',
+      });
+      const hardOld = makeTask(2, {
+        priority: 1,
+        storyPoints: 8,
+        createdDate: '2025-01-01T10:00:00+03:00',
+      });
+      const picked = selector.pickEasy([hardOld, easyNew], 2);
+      assert.deepEqual(
+        picked.map((t) => t.id),
+        [easyNew.id, hardOld.id],
+      );
     });
   });
 });
